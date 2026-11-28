@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAEGEUK DATA — Korea in Numbers · Republic of Korea national statistics</title>
+<meta name="description" content="South Korea in numbers: 51.75 million people, a fertility rate of 0.72–0.80, a super-aged society since December 2024, and record exports of $683.8 billion. Every figure sourced and dated.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2a14 14 0 0 1 0 28 7 7 0 0 1 0-14 7 7 0 0 0 0-14z' fill='%23CD2E3A'/%3E%3Cpath d='M16 30a14 14 0 0 1 0-28 7 7 0 0 1 0 14 7 7 0 0 0 0 14z' fill='%230047A0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/overview" aria-label="TAEGEUK DATA home">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2a14 14 0 0 1 0 28 7 7 0 0 1 0-14 7 7 0 0 0 0-14z" fill="#CD2E3A"/>
+        <path d="M16 30a14 14 0 0 1 0-28 7 7 0 0 1 0 14 7 7 0 0 0 0 14z" fill="#0047A0"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">TAEGEUK DATA</span>
+        <span class="brand-sub">Republic of Korea · National Statistics</span>
+      </span>
+    </a>
+    <span class="edition-pill">Edition 2026 · offline</span>
+    <form class="search-form" id="search-form" role="search">
+      <input id="search-input" type="search" placeholder="Search indicators — births, exports, elderly…" aria-label="Search indicators">
+      <button class="search-btn" type="submit" aria-label="Search">⌕</button>
+    </form>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap nav-inner">
+    <a class="nav-link" data-route="overview" href="#/overview">Overview</a>
+    <a class="nav-link" data-route="people" href="#/people">People</a>
+    <a class="nav-link" data-route="economy" href="#/economy">Economy</a>
+    <a class="nav-link" data-route="trade" href="#/trade">Trade</a>
+    <a class="nav-link" data-route="society" href="#/society">Society</a>
+    <a class="nav-link" data-route="compare" href="#/compare">Compare</a>
+    <a class="nav-link" data-route="sources" href="#/sources">Sources</a>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap" id="app"></div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span><strong>TAEGEUK DATA</strong> — Korea in Numbers</span>
+    <span>Blue marks strength and growth; red marks demographic pressure.</span>
+    <span>Every figure shows its source and year — see <a href="#/sources">Sources</a>.</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
