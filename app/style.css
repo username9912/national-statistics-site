@@ -22,7 +22,13 @@
   --radius-lg: 14px;
   --shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06);
   --shadow-hover: 0 2px 4px rgba(20, 22, 26, 0.08), 0 14px 32px rgba(20, 22, 26, 0.1);
-  --wrap: 1180px;
+  /* Fluid full-width layout: content fills the viewport with a proportional
+     gutter instead of sitting in a fixed 1180px column. On a 2560px screen
+     the gutter is 72px a side, not 690px of empty paper. The 2560px cap
+     only stops line lengths and charts becoming absurd on wider displays;
+     text blocks keep their own ch limits for readability. */
+  --wrap-max: 2560px;
+  --gutter: clamp(20px, 3.5vw, 72px);
 }
 
 * { box-sizing: border-box; }
@@ -48,9 +54,10 @@ a:hover { text-decoration: underline; }
 }
 
 .wrap {
-  max-width: var(--wrap);
+  width: 100%;
+  max-width: var(--wrap-max);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 var(--gutter);
 }
 
 .icon { flex: none; vertical-align: -3px; }
@@ -197,7 +204,7 @@ main { padding: 12px 0 40px; }
 .overview::before {
   content: "";
   position: absolute;
-  inset: -16px -20px auto -20px;
+  inset: -16px calc(var(--gutter) * -1) auto calc(var(--gutter) * -1);
   height: 340px;
   pointer-events: none;
   background:
@@ -380,7 +387,10 @@ main { padding: 12px 0 40px; }
 .micro-ring-note { font-size: 11.5px; color: var(--muted); font-weight: 600; }
 
 .pictogram { display: flex; flex-direction: column; gap: 3px; }
-.pictogram-row { display: flex; align-items: center; gap: 1.5px; flex-wrap: nowrap; }
+/* Wrap so the 21-icon seniors row never spills out of a narrow card
+   (at 1280px a 6-up card is only about 160px inside, the row needs
+   about 290px unwrapped) and causes page-level horizontal overflow. */
+.pictogram-row { display: flex; align-items: center; gap: 1.5px; flex-wrap: wrap; }
 .pictogram-glyph { width: 9px; height: 9px; flex: none; }
 .pictogram-label { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-left: 5px; white-space: nowrap; }
 
@@ -481,6 +491,33 @@ main { padding: 12px 0 40px; }
 .chart-point { cursor: pointer; }
 .chart-point:focus { outline: none; }
 .chart-point:focus circle:last-child { stroke: var(--ink); }
+
+/* Hover crosshair on the TFR line: a vertical guide appears under the
+   hovered year point. Native <title> tooltips carry the exact values. */
+.chart-point .crosshair {
+  opacity: 0;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+.chart-point:hover .crosshair,
+.chart-point:focus .crosshair { opacity: 1; }
+.chart-point:hover circle:last-child { stroke-width: 3.2; }
+
+/* Every chart mark is hoverable and carries a <title> tooltip with its
+   exact value, source context where it fits, and year. */
+.chart-bar,
+.chart-dot,
+.chart-hbar { cursor: pointer; }
+.chart-bar:hover { filter: brightness(1.12); }
+.chart-dot:hover { stroke: var(--ink); stroke-width: 3; }
+.chart-hbar:hover { filter: brightness(1.12); }
+.treemap-semi:hover,
+.treemap-rest:hover { filter: brightness(1.06); }
+.waffle-cell.is-on:hover { filter: brightness(1.15); }
+.icon-array-cell:hover .person-glyph { transform: scale(1.18); }
+.icon-array-cell .person-glyph { transition: transform 120ms ease; transform-origin: center; }
 
 /* ---- Chart controls: play, scrubber, readout ------------------------------------ */
 
@@ -881,6 +918,57 @@ main { padding: 12px 0 40px; }
 }
 
 .footer strong { color: var(--ink); }
+
+/* ---- Wide screens: use the space, do not stretch type ------------------------------
+   Above 1600px the fluid gutter already fills the viewport. These rules
+   only add breathing room inside cards and panels, enlarge the icon
+   arrays so they do not sit small in a wide panel, and let the headline
+   grow a step. Chart SVGs are re-rendered at the real panel width in
+   charts.js, so their labels stay at the designed size instead of
+   scaling up with the container. */
+
+@media (min-width: 1600px) {
+  body { font-size: 16px; }
+  /* Variable-count card rows (Society, search) fill the row instead of
+     leaving an empty grid slot on the right. Fixed-count grids
+     (card-grid-6/4/2) already fill their row exactly. */
+  .card-grid:not(.card-grid-6):not(.card-grid-4):not(.card-grid-2) {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  }
+  /* Fixed-size pictograms sit centred in their wide panel column
+     instead of stranded at the left edge. */
+  .poverty-arrays { justify-items: center; }
+  .poverty-panel { display: flex; flex-direction: column; align-items: center; }
+  .poverty-panel .poverty-head { align-self: stretch; text-align: center; }
+  .waffle-block { justify-content: center; }
+  .icon-array-block { justify-content: center; }
+  .search-form { flex-basis: 420px; }
+  .verdict h1 { font-size: clamp(36px, 2.2vw, 46px); max-width: 52ch; }
+  .card-grid { gap: 16px; margin-bottom: 16px; }
+  .card { padding: 14px 16px 12px; gap: 5px; }
+  .card-value { font-size: 32px; }
+  .card-label { font-size: 11.5px; }
+  .panel { padding: 20px 26px 16px; margin-bottom: 20px; }
+  .panel-head h2 { font-size: 22px; }
+  .two-col { gap: 20px; }
+  .icon-array { width: min(540px, 100%); gap: 4px; }
+  .icon-array-sm { width: min(440px, 100%); }
+  .icon-array-block { gap: 36px; }
+  .waffle { grid-template-columns: repeat(10, 18px); }
+  .waffle-cell { width: 18px; height: 18px; }
+  .treemap { min-height: 160px; }
+  .treemap-value { font-size: 32px; }
+  .milestone { padding: 14px 16px; }
+  .milestone-threshold { font-size: 26px; }
+  .sources-table { font-size: 14.5px; }
+}
+
+@media (min-width: 2200px) {
+  .card-value { font-size: 34px; }
+  .panel-head h2 { font-size: 24px; }
+  .icon-array { width: min(620px, 100%); }
+  .icon-array-sm { width: min(500px, 100%); }
+}
 
 /* ---- Responsive: one design system ---------------------------------------------------------------
    Components are identical at every width. Only grid columns and type scale

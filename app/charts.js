@@ -40,6 +40,32 @@ function fmtInt(n) {
   return Math.round(n).toLocaleString("en-US");
 }
 
+// Responsive chart width. The page layout is fluid full-width (see
+// style.css --gutter), so a fixed 860-unit viewBox would scale its labels
+// up to double size on a wide screen. Instead each chart is drawn at
+// roughly the real panel width: viewBox units then match rendered pixels
+// and label sizes stay as designed at every viewport. Compact (phone)
+// charts keep their 400-unit canvas. Charts in the two-column row are
+// not drawn with this helper; every chart that uses it sits in a
+// full-width panel.
+function chartW(compact) {
+  if (compact) return 400;
+  var vw = 1200;
+  if (typeof window !== "undefined" && window.innerWidth) vw = window.innerWidth;
+  var gutter = Math.min(72, Math.max(20, vw * 0.035));
+  var wrapW = Math.min(vw, 2560) - gutter * 2;
+  var panelInner = wrapW - 52; // panel padding 26+26 at wide, 20+20 below
+  return Math.max(860, Math.min(1900, Math.round(panelInner)));
+}
+
+// Birth count for a year, exact where the source publishes it.
+function birthsText(year, thousands) {
+  if (typeof BIRTHS_SERIES !== "undefined" && BIRTHS_SERIES.exact[year]) {
+    return fmtInt(BIRTHS_SERIES.exact[year]) + " births";
+  }
+  return thousands.toFixed(1) + " thousand births";
+}
+
 function toneColor(tone) {
   return tone === "red" ? CHART.red : tone === "blue" ? CHART.blue : CHART.muted;
 }
@@ -250,8 +276,9 @@ function microFor(ind) {
 // mode re-renders at phone width with fewer, larger labels.
 
 function tfrChart(selectedYear, height, compact, animate) {
-  var w = compact ? 400 : 860;
+  var w = chartW(compact);
   var h = height || 300;
+  if (!compact && w > 1100) h += w > 1500 ? 54 : 32;
   var m = compact
     ? { top: 26, right: 12, bottom: 34, left: 34 }
     : { top: 26, right: 24, bottom: 36, left: 44 };
@@ -322,8 +349,13 @@ function tfrChart(selectedYear, height, compact, animate) {
       out.push('<text x="' + X(i) + '" y="' + (h - 10) + '" class="svg-axis' + (sel ? " svg-axis-sel" : "") + '" text-anchor="middle">' + yr + "</text>");
     }
     var big = yr === 2023 || yr === 2025;
+    var tip = yr + " · " + values[i].toFixed(2) + " children per woman · " + birthsText(yr, BIRTHS_SERIES.thousands[i]);
+    if (yr === 2023) tip += " · lowest in the OECD";
+    if (yr === 2025) tip += " · first rise in 9 years";
     out.push(
       '<g class="chart-point' + (sel ? " is-selected" : "") + '" data-year="' + yr + '" tabindex="0" role="button" aria-label="Show ' + yr + ': ' + values[i].toFixed(2) + ' children per woman">' +
+      "<title>" + esc(tip) + "</title>" +
+      '<line class="crosshair" x1="' + X(i) + '" y1="' + m.top + '" x2="' + X(i) + '" y2="' + (h - m.bottom) + '"/>' +
       '<circle cx="' + X(i) + '" cy="' + Y(values[i]) + '" r="13" fill="transparent"/>' +
       '<circle cx="' + X(i) + '" cy="' + Y(values[i]) + '" r="' + (sel ? 6 : big ? 5 : 3.4) + '" fill="' + (sel ? CHART.ink : CHART.paper) + '" stroke="' + CHART.red + '" stroke-width="2.2"/>' +
       "</g>"
@@ -339,8 +371,8 @@ function tfrChart(selectedYear, height, compact, animate) {
 // the 2023 record low.
 
 function birthsChart(compact) {
-  var w = compact ? 400 : 860;
-  var h = compact ? 250 : 300;
+  var w = chartW(compact);
+  var h = compact ? 250 : w > 1100 ? 330 : 300;
   var m = compact
     ? { top: 34, right: 10, bottom: 30, left: 36 }
     : { top: 36, right: 16, bottom: 32, left: 44 };
@@ -351,7 +383,7 @@ function birthsChart(compact) {
   var yMax = 480;
   function Y(v) { return m.top + ih - (v / yMax) * ih; }
   var slot = iw / years.length;
-  var barW = Math.min(46, slot * 0.62);
+  var barW = Math.min(w > 1100 ? 88 : 46, slot * 0.62);
   var gRed = gid("birthsRed");
   var gBlue = gid("birthsBlue");
 
@@ -376,7 +408,8 @@ function birthsChart(compact) {
     var x = m.left + i * slot + (slot - barW) / 2;
     var fill = yr === 2025 ? "url(#" + gBlue + ")" : "url(#" + gRed + ")";
     var opacity = yr === 2023 || yr === 2025 || yr === 2015 ? "" : ' opacity="0.72"';
-    out.push('<rect x="' + x.toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + (Y(0) - Y(v)).toFixed(1) + '" rx="2" fill="' + fill + '"' + opacity + "/>");
+    var barTip = yr + " · " + birthsText(yr, v) + (yr === 2023 ? " · record low" : yr === 2025 ? " · second rise in a row" : "");
+    out.push('<rect class="chart-bar" x="' + x.toFixed(1) + '" y="' + Y(v).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + (Y(0) - Y(v)).toFixed(1) + '" rx="2" fill="' + fill + '"' + opacity + "><title>" + esc(barTip) + "</title></rect>");
     if (yr === 2015 || yr === 2023 || yr === 2025) {
       out.push('<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (Y(v) - 6) + '" class="svg-bar-label" text-anchor="middle">' + Math.round(v) + "k</text>");
     }
@@ -409,7 +442,7 @@ function iconArrayAge() {
   var seq = 0;
   counts.forEach(function (g) {
     for (var i = 0; i < g.n; i++) {
-      cells += '<span class="icon-array-cell" style="--d:' + (seq * 4) + 'ms">' + personGlyph(g.color) + "</span>";
+      cells += '<span class="icon-array-cell" title="' + esc(g.label + " · " + g.share.toFixed(1) + "% of the population · Census 2025") + '" style="--d:' + (seq * 4) + 'ms">' + personGlyph(g.color) + "</span>";
       seq += 1;
     }
   });
@@ -437,8 +470,8 @@ function iconArrayAge() {
 // parity. The gap between the two nominal dots is labelled.
 
 function slopeDot(compact) {
-  var w = compact ? 400 : 860;
-  var h = compact ? 215 : 235;
+  var w = chartW(compact);
+  var h = compact ? 215 : w > 1100 ? 255 : 235;
   var m = { left: compact ? 16 : 30, right: compact ? 16 : 30, top: 44, bottom: 40 };
   var iw = w - m.left - m.right;
   var xMax = 68000;
@@ -469,12 +502,13 @@ function slopeDot(compact) {
   var chipX = X(rows[0].value) + (compact ? 84 : 118);
   var chipY = (rows[0].y + rows[1].y) / 2;
   out.push(
-    '<g class="gap-chip"><rect x="' + (chipX - 62) + '" y="' + (chipY - 13) + '" width="124" height="26" rx="13" fill="' + CHART.ink + '"/>' +
+    '<g class="gap-chip"><rect x="' + (chipX - 75) + '" y="' + (chipY - 13) + '" width="150" height="26" rx="13" fill="' + CHART.ink + '"/>' +
     '<text x="' + chipX + '" y="' + (chipY + 4.5) + '" class="svg-chip-text" text-anchor="middle">Korea ahead by $3,774</text></g>'
   );
   rows.forEach(function (r) {
     out.push('<line x1="' + m.left + '" y1="' + r.y + '" x2="' + (w - m.right) + '" y2="' + r.y + '" stroke="' + CHART.line + '" stroke-width="1"/>');
-    out.push('<circle cx="' + X(r.value) + '" cy="' + r.y + '" r="8" fill="' + (r.label === "South Korea" ? "url(#" + g + ")" : r.color) + '" stroke="#fff" stroke-width="2"/>');
+    var dotTip = r.label + " · $" + fmtInt(r.value) + " per person · World Bank 2024" + (r.label === "South Korea" ? " · $3,774 ahead of Japan" : r.label === "South Korea, PPP" ? " · purchasing power parity" : "");
+    out.push('<circle class="chart-dot" cx="' + X(r.value) + '" cy="' + r.y + '" r="8" fill="' + (r.label === "South Korea" ? "url(#" + g + ")" : r.color) + '" stroke="#fff" stroke-width="2"><title>' + esc(dotTip) + "</title></circle>");
     var labelY = r.labelAbove ? r.y - 16 : r.y + 26;
     out.push('<text x="' + X(r.value) + '" y="' + labelY + '" class="svg-anno" text-anchor="middle">' + esc(r.label) + " · $" + fmtInt(r.value) + "</text>");
   });
@@ -493,13 +527,13 @@ function exportsTreemap() {
   var share = EXPORTS_2024.semiconductorShare;
   return (
     '<div class="treemap" role="img" aria-label="Treemap: of 683.8 billion dollars of goods exports in 2024, semiconductors were 141.9 billion, 20.8 percent. Everything else was 541.9 billion.">' +
-    '<div class="treemap-semi" style="flex:0 0 ' + share + '%">' +
+    '<div class="treemap-semi" title="Semiconductors · $' + semi + "B · " + share + '% of goods exports · +43.9% in a year · MOTIE 2024" style="flex:0 0 ' + share + '%">' +
     '<span class="treemap-icon">' + icon("chip", 26) + "</span>" +
     '<span class="treemap-name">Semiconductors</span>' +
     '<span class="treemap-value">$' + semi + "B</span>" +
     '<span class="treemap-share">' + share + "% · +43.9% in a year</span>" +
     "</div>" +
-    '<div class="treemap-rest">' +
+    '<div class="treemap-rest" title="Everything else · $' + rest + "B · computed: $" + total + 'B total minus semiconductors · MOTIE 2024">' +
     '<span class="treemap-name">Everything else</span>' +
     '<span class="treemap-value">$' + rest + "B</span>" +
     '<span class="treemap-share">computed: $' + total + "B total minus chips</span>" +
@@ -510,7 +544,7 @@ function exportsTreemap() {
 function exportsWaffle() {
   var cells = "";
   for (var i = 0; i < 100; i++) {
-    cells += '<span class="waffle-cell' + (i < 21 ? " is-on" : "") + '" style="--d:' + i * 4 + 'ms"></span>';
+    cells += '<span class="waffle-cell' + (i < 21 ? " is-on" : "") + '" title="' + (i < 21 ? "Semiconductors · 20.8% of export dollars, rounded to 21 of 100" : "Other goods · 79.2% of export dollars") + '" style="--d:' + i * 4 + 'ms"></span>';
   }
   return (
     '<div class="waffle-block">' +
@@ -527,7 +561,7 @@ function povertyArrays() {
     var n = Math.round(pct);
     var cells = "";
     for (var i = 0; i < 100; i++) {
-      cells += '<span class="icon-array-cell" style="--d:' + i * 3 + 'ms">' + personGlyph(i < n ? color : CHART.greyLight) + "</span>";
+      cells += '<span class="icon-array-cell" title="' + esc(label + " · " + (i < n ? "in relative poverty" : "not in relative poverty") + " · " + pct.toFixed(1) + "% of people aged 66+ · OECD") + '" style="--d:' + i * 3 + 'ms">' + personGlyph(i < n ? color : CHART.greyLight) + "</span>";
     }
     return (
       '<div class="poverty-panel ' + cls + '">' +
@@ -554,7 +588,7 @@ function povertyArrays() {
 function hBars(rows, format, dimOthers, opts) {
   opts = opts || {};
   var compact = !!opts.compact;
-  var w = compact ? 400 : 860;
+  var w = chartW(compact);
   var rowH = compact ? 40 : 46;
   var labelW = compact ? 104 : 190;
   var valueW = compact ? 52 : 110;
@@ -591,7 +625,7 @@ function hBars(rows, format, dimOthers, opts) {
         : CHART.grey;
     var opacity = dim ? ' opacity="0.3"' : "";
     out.push('<text x="' + (labelW - 10) + '" y="' + (y + 20) + '" class="svg-row-label' + (r.korea ? " svg-row-korea" : "") + '" text-anchor="end"' + opacity + ">" + esc(r.label) + "</text>");
-    out.push('<rect x="' + labelW + '" y="' + (y + 3) + '" width="' + bw.toFixed(1) + '" height="23" rx="3" fill="' + fill + '"' + opacity + "/>");
+    out.push('<rect class="chart-hbar" x="' + labelW + '" y="' + (y + 3) + '" width="' + bw.toFixed(1) + '" height="23" rx="3" fill="' + fill + '"' + opacity + "><title>" + esc(r.label + " · " + format(r.value)) + "</title></rect>");
     out.push('<text x="' + (labelW + bw + 9).toFixed(1) + '" y="' + (y + 20) + '" class="svg-row-value"' + opacity + ">" + esc(format(r.value)) + "</text>");
   });
   out.push("</svg>");

@@ -574,16 +574,24 @@ function bindSearch() {
 }
 
 // Re-render when crossing the phone breakpoint so charts use the right
-// label density and font sizes. Content order never changes.
+// label density and font sizes, and when the viewport width changes by
+// more than 120px so fluid-width charts are redrawn at the new panel
+// width (see chartW in charts.js). Content order never changes and the
+// scroll position is kept.
 var lastCompact = isCompact();
+var lastWidth = window.innerWidth;
 var resizeTimer = null;
 window.addEventListener("resize", function () {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(function () {
     var now = isCompact();
-    if (now !== lastCompact) {
+    var widthChanged = Math.abs(window.innerWidth - lastWidth) > 120;
+    if (now !== lastCompact || widthChanged) {
       lastCompact = now;
+      lastWidth = window.innerWidth;
+      var y = window.scrollY;
       render();
+      window.scrollTo(0, y);
     }
   }, 150);
 });
