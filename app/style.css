@@ -1,17 +1,27 @@
-/* TAEGEUK DATA — Korea in Numbers.
-   Light editorial almanac. The two taegeuk colours of the Korean flag are
-   the only accents and they are semantic: blue = strength/growth,
-   red = demographic pressure. System fonts only; tabular numerals. */
+/* TAEGEUK DATA: Korea in Numbers.
+   Editorial data premium on warm paper. The two taegeuk colours of the
+   Korean flag are the only accents and they are semantic: blue = strength
+   and growth, red = demographic pressure. Elevated cards, gradient icon
+   tiles, gradient charts, one design system at every width. System fonts
+   only; tabular numerals. */
 
 :root {
   --paper: #faf8f4;
   --card: #ffffff;
   --ink: #14161a;
+  --mast: #101318;
   --muted: #5a5e66;
-  --line: #e4e0d6;
+  --line: #e7e2d6;
   --blue: #0047a0;
+  --blue2: #2e7cd6;
   --red: #cd2e3a;
-  --radius: 6px;
+  --red2: #f0566a;
+  --grey: #9aa0a8;
+  --grey-light: #d8dce2;
+  --radius: 12px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 2px rgba(20, 22, 26, 0.06), 0 8px 24px rgba(20, 22, 26, 0.06);
+  --shadow-hover: 0 2px 4px rgba(20, 22, 26, 0.08), 0 14px 32px rgba(20, 22, 26, 0.1);
   --wrap: 1180px;
 }
 
@@ -43,19 +53,33 @@ a:hover { text-decoration: underline; }
   padding: 0 20px;
 }
 
-/* ---- Top bar ------------------------------------------------------------- */
+.icon { flex: none; vertical-align: -3px; }
+
+/* ---- Masthead -------------------------------------------------------------- */
 
 .topbar {
-  background: var(--ink);
+  background: var(--mast);
   color: #f4f1ea;
+  position: relative;
+}
+
+/* Signature rule: taegeuk red to blue under the masthead. */
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red) 0%, var(--red2) 38%, var(--blue2) 62%, var(--blue) 100%);
 }
 
 .topbar-inner {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  padding-top: 7px;
+  padding-bottom: 10px;
 }
 
 .brand {
@@ -108,7 +132,7 @@ a:hover { text-decoration: underline; }
   color: #f4f1ea;
   background: #23252b;
   border: 1px solid #4a4d54;
-  border-radius: var(--radius);
+  border-radius: 9px;
   padding: 8px 34px 8px 12px;
 }
 .search-form input::placeholder { color: #9a9da5; }
@@ -128,7 +152,7 @@ a:hover { text-decoration: underline; }
   line-height: 1;
 }
 
-/* ---- Navigation ---------------------------------------------------------- */
+/* ---- Navigation -------------------------------------------------------------- */
 
 .nav {
   background: var(--card);
@@ -140,8 +164,16 @@ a:hover { text-decoration: underline; }
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
+  padding-right: 28px;
 }
 .nav-inner::-webkit-scrollbar { display: none; }
+
+@media (max-width: 900px) {
+  .nav-inner {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+  }
+}
 
 .nav-link {
   flex: none;
@@ -149,78 +181,133 @@ a:hover { text-decoration: underline; }
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-bottom: 3px solid transparent;
   white-space: nowrap;
 }
 .nav-link:hover { text-decoration: none; color: var(--blue); }
 .nav-link.is-active { border-bottom-color: var(--red); }
 
-/* ---- Page heads ---------------------------------------------------------- */
+/* ---- Page heads and hero verdict ---------------------------------------------- */
 
-main { padding: 16px 0 40px; }
+main { padding: 12px 0 40px; }
+
+/* Two faint taegeuk glows behind the hero zone only. */
+.overview { position: relative; }
+.overview::before {
+  content: "";
+  position: absolute;
+  inset: -16px -20px auto -20px;
+  height: 340px;
+  pointer-events: none;
+  background:
+    radial-gradient(420px 220px at 8% 0%, rgba(205, 46, 58, 0.08), transparent 70%),
+    radial-gradient(460px 240px at 92% 0%, rgba(0, 71, 160, 0.08), transparent 70%);
+}
+.overview > * { position: relative; }
 
 .verdict h1,
 .page-head h1 {
-  margin: 2px 0 8px;
-  font-size: clamp(25px, 2.7vw, 31px);
-  line-height: 1.14;
+  margin: 2px 0 6px;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.1;
   font-weight: 800;
-  letter-spacing: -0.01em;
-  max-width: 42ch;
+  letter-spacing: -0.015em;
+  max-width: 46ch;
 }
 
-.page-head h1 { max-width: none; }
+.page-head h1 { font-size: 28px; max-width: none; }
+
+/* Gradient numbers inside the verdict headline. Stops stay dark enough for
+   4.5:1 text contrast on paper. */
+.grad-blue {
+  background: linear-gradient(92deg, #003b85, var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.grad-red {
+  background: linear-gradient(92deg, #a81f2c, var(--red));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 .verdict-note,
 .page-sub {
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   color: var(--muted);
   font-size: 15px;
   max-width: 78ch;
 }
 
-/* ---- Indicator cards ----------------------------------------------------- */
+/* ---- Indicator cards ----------------------------------------------------------- */
 
 .card-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .card-grid-6 { grid-template-columns: repeat(6, 1fr); }
+.card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.card-grid-2 { grid-template-columns: repeat(2, 1fr); }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  min-width: 0;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 11px 13px 9px;
+  box-shadow: var(--shadow);
+  padding: 10px 13px 9px;
   color: var(--ink);
   text-decoration: none;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 .card:hover {
   text-decoration: none;
-  border-color: #c9c3b2;
   transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
 }
-.card { transition: transform 120ms ease, border-color 120ms ease; }
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 6px rgba(20, 22, 26, 0.18);
+}
+.tile-blue { background: linear-gradient(135deg, var(--blue), var(--blue2)); }
+.tile-red { background: linear-gradient(135deg, var(--red), var(--red2)); }
+.tile-neutral { background: linear-gradient(135deg, #4a4d54, #7a7e87); }
 
 .card-label {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+  line-height: 1.25;
 }
 
 .card-value {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.01em;
 }
 
@@ -229,23 +316,73 @@ main { padding: 16px 0 40px; }
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  margin: 1px 0 0;
+  margin-top: 1px;
   letter-spacing: 0;
 }
-
-.card-delta {
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-
-.delta-arrow { font-size: 10px; }
 
 .tone-red { color: var(--red); }
 .tone-blue { color: var(--blue); }
 
-.card-spark { margin-top: auto; padding-top: 5px; }
-.spark { width: 100%; height: 26px; display: block; }
+.delta-chip {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  border-radius: 7px;
+  padding: 3px 8px;
+  margin-top: 1px;
+  overflow-wrap: break-word;
+}
+.chip-red { background: rgba(205, 46, 58, 0.08); color: #8f1d27; }
+.chip-blue { background: rgba(0, 71, 160, 0.08); color: #003b85; }
+.chip-neutral { background: rgba(90, 94, 102, 0.1); color: var(--muted); }
+
+.delta-arrow { font-size: 9px; }
+
+.card-spark { margin-top: auto; padding-top: 5px; display: block; }
+.spark { width: 100%; height: 24px; display: block; }
+.micro { width: 100%; height: 16px; display: block; }
+.micro-caption {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.micro-compare { display: flex; flex-direction: column; gap: 5px; }
+.micro-compare-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.micro-compare-name { flex: none; width: 34px; }
+.micro-compare-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--grey-light);
+  overflow: hidden;
+}
+.micro-compare-fill { display: block; height: 100%; background: var(--grey); }
+.micro-compare-fill.is-korea { background: linear-gradient(90deg, var(--blue), var(--blue2)); }
+.micro-compare-value { flex: none; color: var(--ink); }
+
+.micro-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.micro-ring { width: 34px; height: 34px; flex: none; }
+.micro-ring-note { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+.pictogram { display: flex; flex-direction: column; gap: 3px; }
+.pictogram-row { display: flex; align-items: center; gap: 1.5px; flex-wrap: nowrap; }
+.pictogram-glyph { width: 9px; height: 9px; flex: none; }
+.pictogram-label { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-left: 5px; white-space: nowrap; }
 
 .card-source {
   margin-top: auto;
@@ -255,37 +392,42 @@ main { padding: 16px 0 40px; }
 }
 .card-spark + .card-source { margin-top: 2px; }
 
-/* ---- Panels and charts --------------------------------------------------- */
+/* ---- Panels and charts ---------------------------------------------------------- */
 
 .panel {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 18px 12px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 15px 20px 12px;
   margin-bottom: 16px;
 }
 
 .panel-head h2 {
   margin: 0 0 2px;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
 .panel-sub {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .chart-wrap { width: 100%; }
 .chart-svg { width: 100%; height: auto; display: block; }
 
 .chart-source {
-  margin: 6px 0 2px;
+  margin: 8px 0 2px;
   font-size: 12px;
   color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
+.chart-source .icon { color: var(--blue); }
 
 .chart-note {
   margin: 8px 0 2px;
@@ -294,40 +436,255 @@ main { padding: 16px 0 40px; }
   max-width: 76ch;
 }
 
+/* SVG text. Annotations carry a paper halo so they stay readable on lines. */
 .svg-axis { font-size: 12px; fill: var(--muted); }
 .svg-axis-sel { fill: var(--ink); font-weight: 700; }
+.svg-axis-note { font-size: 11px; fill: var(--muted); }
 .svg-note { font-size: 12.5px; fill: var(--muted); }
-.svg-anno { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.svg-anno {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
 .svg-anno-red { fill: var(--red); }
-.svg-bar-label { font-size: 11px; font-weight: 700; fill: var(--ink); }
-.svg-stack-value { font-size: 16px; font-weight: 800; fill: #ffffff; }
-.svg-stack-label { font-size: 12px; fill: #ffffff; }
-.svg-stack-dark { font-size: 15px; font-weight: 700; fill: var(--ink); }
-.svg-stack-dark-sm { font-size: 12.5px; fill: var(--muted); }
+.svg-bar-label { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
 .svg-row-label { font-size: 13.5px; fill: var(--ink); }
 .svg-row-korea { font-weight: 800; }
 .svg-row-value { font-size: 13.5px; font-weight: 700; fill: var(--ink); }
+.svg-chip-text { font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+
+/* Compact charts render at phone width: bump label sizes so the effective
+   size stays at or above 11px. */
+.chart-svg.is-compact .svg-axis { font-size: 14.5px; }
+.chart-svg.is-compact .svg-axis-note { font-size: 13px; }
+.chart-svg.is-compact .svg-note { font-size: 13.5px; }
+.chart-svg.is-compact .svg-anno { font-size: 15px; }
+.chart-svg.is-compact .svg-bar-label { font-size: 13.5px; }
+.chart-svg.is-compact .svg-row-label { font-size: 14px; }
+.chart-svg.is-compact .svg-row-value { font-size: 14px; }
+.chart-svg.is-compact .svg-chip-text { font-size: 12px; }
+
+.tfr-line { filter: drop-shadow(0 3px 5px rgba(205, 46, 58, 0.35)); }
+.draw-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawline 800ms ease-out forwards;
+}
+@keyframes drawline {
+  to { stroke-dashoffset: 0; }
+}
 
 .chart-point { cursor: pointer; }
 .chart-point:focus { outline: none; }
 .chart-point:focus circle:last-child { stroke: var(--ink); }
 
-/* Readout under the TFR chart */
+/* ---- Chart controls: play, scrubber, readout ------------------------------------ */
+
+.chart-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.play-btn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #a81f2c, var(--red));
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(205, 46, 58, 0.35);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.play-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(205, 46, 58, 0.4); }
+.play-btn:active { transform: translateY(0); }
+
+.year-scrubber {
+  flex: 1 1 180px;
+  min-width: 140px;
+  accent-color: var(--red);
+  height: 28px;
+  cursor: pointer;
+}
+
 .readout {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
+  gap: 4px 16px;
   align-items: baseline;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 9px 14px;
-  margin-top: 8px;
+  border-radius: 10px;
+  padding: 7px 14px;
   font-size: 13.5px;
+  flex: 1 1 320px;
 }
+.readout strong { font-size: 17px; font-weight: 800; }
 .readout-hint { color: var(--muted); font-size: 12.5px; margin-left: auto; }
 
-/* ---- Two-column overview row --------------------------------------------- */
+/* ---- Icon arrays and waffle -------------------------------------------------------- */
+
+.icon-array-block {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.icon-array {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  width: min(340px, 100%);
+  flex: none;
+}
+
+.icon-array-cell {
+  display: block;
+  animation: cell-in 300ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+.icon-array-cell .person-glyph { width: 100%; height: auto; display: block; }
+
+@keyframes cell-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.icon-array-side { flex: 1 1 260px; min-width: 240px; }
+
+.icon-array-headline {
+  margin: 2px 0 10px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.icon-array-headline strong { font-weight: 800; }
+
+.icon-array-legend {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.icon-array-legend li { display: flex; align-items: center; gap: 7px; }
+.legend-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.derived-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+.icon-array-note {
+  margin: 6px 0 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+/* Poverty: two icon arrays side by side. */
+.poverty-arrays {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.poverty-head { margin: 0 0 8px; font-size: 15px; }
+.poverty-head strong { font-size: 24px; font-weight: 800; }
+.is-korea .poverty-head strong { color: var(--red); }
+.is-oecd .poverty-head strong { color: var(--muted); }
+.icon-array-sm { width: min(280px, 100%); }
+.poverty-count { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+/* ---- Exports treemap and waffle ------------------------------------------------------ */
+
+.treemap {
+  display: flex;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  min-height: 132px;
+}
+
+.treemap-semi {
+  background: linear-gradient(150deg, var(--blue), #1b6ac9);
+  color: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+}
+
+.treemap-rest {
+  flex: 1;
+  background: var(--grey-light);
+  color: var(--ink);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.treemap-icon { color: #ffffff; margin-bottom: 4px; }
+.treemap-name { font-weight: 700; font-size: 14px; }
+.treemap-value { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.treemap-share { font-size: 12px; opacity: 0.92; }
+.treemap-rest .treemap-share { color: var(--muted); opacity: 1; }
+
+.waffle-block {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.waffle {
+  display: grid;
+  grid-template-columns: repeat(10, 14px);
+  gap: 3px;
+  flex: none;
+}
+
+.waffle-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--grey-light);
+  animation: cell-in 300ms ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+.waffle-cell.is-on { background: linear-gradient(135deg, var(--blue), var(--blue2)); }
+
+.waffle-caption { margin: 0; font-size: 14.5px; max-width: 42ch; }
+.waffle-caption strong { font-weight: 800; color: var(--blue); }
+
+/* ---- Two-column overview row ------------------------------------------------------------ */
 
 .two-col {
   display: grid;
@@ -336,7 +693,7 @@ main { padding: 16px 0 40px; }
 }
 .two-col .panel { margin-bottom: 0; }
 
-/* ---- Milestones ---------------------------------------------------------- */
+/* ---- Milestones --------------------------------------------------------------------------- */
 
 .milestones {
   display: flex;
@@ -358,7 +715,7 @@ main { padding: 16px 0 40px; }
 
 .milestone.is-now {
   border-color: var(--red);
-  background: #fdf1f2;
+  background: linear-gradient(160deg, rgba(205, 46, 58, 0.07), rgba(240, 86, 106, 0.03));
 }
 
 .milestone-threshold {
@@ -371,10 +728,25 @@ main { padding: 16px 0 40px; }
 .milestone-label { font-weight: 700; font-size: 13.5px; }
 .milestone-note { font-size: 12px; color: var(--muted); }
 
+.milestone-badge {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a81f2c, var(--red));
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
 .milestone-arrow {
   align-self: center;
-  color: var(--muted);
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--red), var(--red2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .milestones-caption {
@@ -383,7 +755,7 @@ main { padding: 16px 0 40px; }
   color: var(--muted);
 }
 
-/* ---- Latest releases ----------------------------------------------------- */
+/* ---- Latest releases ------------------------------------------------------------------------ */
 
 .releases { list-style: none; margin: 0; padding: 0; }
 
@@ -417,7 +789,7 @@ main { padding: 16px 0 40px; }
   text-align: right;
 }
 
-/* ---- Toggle -------------------------------------------------------------- */
+/* ---- Toggle ----------------------------------------------------------------------------------- */
 
 .toggle-row {
   display: flex;
@@ -439,7 +811,20 @@ main { padding: 16px 0 40px; }
 .toggle.is-on { background: var(--ink); color: var(--paper); }
 .toggle:hover { border-color: var(--blue); }
 
-/* ---- Sources table ------------------------------------------------------- */
+/* ---- Sources ------------------------------------------------------------------------------------ */
+
+.sources-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.sources-stat { display: inline-flex; align-items: center; gap: 7px; }
+.sources-stat .icon { color: var(--blue); }
+.sources-stat strong { font-size: 19px; font-weight: 800; }
 
 .table-wrap { overflow-x: auto; }
 
@@ -467,15 +852,19 @@ main { padding: 16px 0 40px; }
 
 .sources-table .num { white-space: nowrap; font-weight: 600; }
 
+.source-cell { display: inline-flex; align-items: center; gap: 6px; }
+.source-cell .icon { color: var(--blue); }
+
 .empty-note {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
   padding: 18px;
   color: var(--muted);
 }
 
-/* ---- Footer -------------------------------------------------------------- */
+/* ---- Footer --------------------------------------------------------------------------------------- */
 
 .footer {
   border-top: 1px solid var(--line);
@@ -493,38 +882,59 @@ main { padding: 16px 0 40px; }
 
 .footer strong { color: var(--ink); }
 
-/* ---- Responsive ---------------------------------------------------------- */
+/* ---- Responsive: one design system ---------------------------------------------------------------
+   Components are identical at every width. Only grid columns and type scale
+   change; content order never changes. */
 
 @media (max-width: 1020px) {
   .card-grid-6 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid-4 { grid-template-columns: repeat(2, 1fr); }
   .card-grid { grid-template-columns: repeat(2, 1fr); }
   .two-col { grid-template-columns: 1fr; }
   .two-col .panel { margin-bottom: 16px; }
 }
 
 @media (max-width: 640px) {
-  /* On a phone the hero chart comes before the card stack. */
-  .overview { display: flex; flex-direction: column; }
-  .overview .verdict { order: 1; }
-  .overview .panel { order: 2; }
-  .overview .card-grid { order: 3; }
-  .overview .two-col { order: 4; }
-  .topbar-inner { flex-wrap: wrap; gap: 8px 12px; }
+  .topbar-inner { flex-wrap: wrap; gap: 6px 12px; padding-top: 6px; padding-bottom: 9px; }
+  .brand-sub { font-size: 9px; }
   .search-form { order: 3; flex-basis: 100%; margin-left: 0; }
+  .search-form input { padding: 6px 34px 6px 12px; }
   .edition-pill { margin-left: auto; }
-  .card-grid, .card-grid-6 { grid-template-columns: 1fr; }
-  .card { min-height: 0; }
-  .card-value { font-size: 27px; }
+  .nav-link { font-size: 13.5px; padding: 7px 9px; }
+  .card-grid, .card-grid-6, .card-grid-4, .card-grid-2 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .card { padding: 7px 10px 7px; gap: 3px; }
+  .tile { width: 24px; height: 24px; border-radius: 7px; }
+  .tile .icon { width: 14px; height: 14px; }
+  .card-label { font-size: 10px; }
+  .card-value { font-size: 20px; }
+  .card-unit { font-size: 11px; }
+  .delta-chip { font-size: 11px; padding: 2px 6px; }
+  .card-source { font-size: 10.5px; padding-top: 4px; }
+  .spark { height: 14px; }
+  .micro-caption { font-size: 10.5px; }
+  .pictogram-row { flex-wrap: wrap; }
+  .pictogram-glyph { width: 8px; height: 8px; }
+  .verdict h1 { font-size: 20px; }
+  .verdict-note, .page-sub { font-size: 13px; }
+  .page-head h1 { font-size: 24px; }
+  .panel { padding: 14px 14px 11px; }
   .milestones { flex-direction: column; }
   .milestone-arrow { transform: rotate(90deg); }
+  .readout { flex-basis: 100%; }
   .readout-hint { margin-left: 0; }
   .release { flex-wrap: wrap; }
   .release-source { text-align: left; }
-  .verdict h1, .page-head h1 { font-size: 25px; }
-  .panel { padding: 14px 14px 10px; }
+  .poverty-arrays { grid-template-columns: 1fr; }
+  .icon-array { width: min(300px, 100%); }
+  .treemap { flex-direction: column; }
+  .treemap-semi { flex: none !important; }
+  .waffle { grid-template-columns: repeat(10, 12px); }
+  .waffle-cell { width: 12px; height: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card { transition: none; }
-  .card:hover { transform: none; }
+  .card, .play-btn { transition: none; }
+  .card:hover, .play-btn:hover { transform: none; }
+  .draw-line { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .icon-array-cell, .waffle-cell { animation: none; }
 }

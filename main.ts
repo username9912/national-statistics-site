@@ -1,4 +1,4 @@
-// TAEGEUK DATA — Korea in Numbers. Hand-in program for the make.fun national
+// TAEGEUK DATA: Korea in Numbers. Hand-in program for the make.fun national
 // statistics bounty (Node 22, standard library only).
 //
 // The site itself is the static app/ folder beside this file: plain HTML, CSS

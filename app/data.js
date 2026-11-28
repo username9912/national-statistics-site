@@ -1,4 +1,4 @@
-// TAEGEUK DATA — every figure on the site lives here, baked in at build time.
+// TAEGEUK DATA: every figure on the site lives here, baked in at build time.
 // Each statistic carries its source and reference year; nothing is fetched at
 // runtime. All values were verified against Statistics Korea (MODS), the World
 // Bank, the OECD, MOTIE and the UN in November 2026.
@@ -14,7 +14,7 @@ var SITE = {
   verdict:
     "51.7 million people. 0.72 babies per woman. The fastest-aging rich country on Earth.",
   verdictNote:
-    "Super-aged since 23 December 2024 — yet it out-earned Japan per person and shipped a record $683.8 billion. Every figure carries its source and year.",
+    "Super-aged since 23 December 2024. Still richer per person than Japan. Still shipping record exports. Every figure shows its source and year.",
 };
 
 // ---- Time series (verified points only) ------------------------------------
@@ -120,7 +120,7 @@ var INDICATORS = [
     value: "51.75",
     unit: "million",
     detail: "51,751,065 people",
-    delta: "51.7 million in 2025 — the peak is passing",
+    delta: "51.7 million in 2025. The peak is passing",
     deltaDir: "down",
     tone: "red",
     source: "World Bank",
@@ -375,17 +375,17 @@ var INDICATORS = [
   },
 ];
 
-// Latest official releases, newest first — shown on the overview.
+// Latest official releases, newest first. Shown on the overview.
 var LATEST_RELEASES = [
   {
     title: "2025 birth statistics",
-    note: "254,341 births — a second yearly rise after the 2023 record low of 230,000.",
+    note: "254,341 births. A second yearly rise after the 2023 record low of 230,000.",
     when: "2025",
     source: "MODS",
   },
   {
     title: "Super-aged status confirmed",
-    note: "The 65+ share crossed 20.0% on 23 December 2024 — 10,244,550 people.",
+    note: "The 65+ share crossed 20.0% on 23 December 2024: 10,244,550 people.",
     when: "Dec 2024",
     source: "Ministry of Interior & Safety",
   },
@@ -413,3 +413,48 @@ var SECTIONS = [
   { id: "compare", label: "Compare" },
   { id: "sources", label: "Sources" },
 ];
+
+// ---- Presentation: icon per indicator (glyphs are drawn in charts.js) ------
+
+var INDICATOR_ICONS = {
+  population: "people",
+  fertility: "baby",
+  births: "baby",
+  "aged-share": "elder",
+  "median-age": "elder",
+  "elderly-child-ratio": "people",
+  "life-expectancy": "heart",
+  centenarians: "star",
+  gdp: "coin",
+  "gdp-per-capita": "wallet",
+  "gdp-growth": "growth",
+  unemployment: "briefcase",
+  exports: "ship",
+  semiconductors: "chip",
+  "elderly-poverty": "scale",
+  "working-elderly": "briefcase",
+  urbanisation: "buildings",
+  "land-area": "pin",
+};
+
+// Micro visual for cards without a verified time series. Every value below is
+// one of the verified figures above; nothing is a made-up trend.
+//   bar: share of a 0 to 100 scale, with an optional marker (OECD average)
+//   ring: share of a 100-year scale
+//   pictogram: 10 children against 21 seniors (205 per 100, scaled by 10)
+//   compare: Korea against Japan, GDP per capita 2024
+//   share: semiconductor share of exports, 20.8%
+var INDICATOR_MICRO = {
+  "aged-share": { kind: "bar", pct: 20.0 },
+  "median-age": { kind: "bar", pct: 45.6 },
+  "elderly-child-ratio": { kind: "pictogram" },
+  "life-expectancy": { kind: "ring", pct: 83.6 },
+  "gdp-per-capita": { kind: "compare" },
+  "gdp-growth": { kind: "bar", pct: 2.0 },
+  unemployment: { kind: "bar", pct: 2.8 },
+  exports: { kind: "share" },
+  semiconductors: { kind: "bar", pct: 20.8 },
+  "elderly-poverty": { kind: "bar", pct: 39.7, marker: 14.8, markerLabel: "OECD 14.8%" },
+  "working-elderly": { kind: "bar", pct: 39.5 },
+  urbanisation: { kind: "bar", pct: 81.2 },
+};
